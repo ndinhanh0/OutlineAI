@@ -1,0 +1,11 @@
+{
+  "name": "outlineai-web",
+  "version": "1.0.0",
+  "description": "OutlineAI - Ung dung web tao de cuong kiem tra sat suon kien thuc tai lieu. Sang lap boi Nguyen Dinh Anh.",
+  "private": true,
+  "type": "module",
+  "author": "Nguyễn Đình Anh",
+  "engines": {
+    "node": ">=18"
+  }
+}

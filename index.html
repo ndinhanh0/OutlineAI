@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OutlineAI — Tạo đề cương kiểm tra sát tài liệu | Nguyễn Đình Anh</title>
+  <meta name="description" content="OutlineAI là ứng dụng web AI giúp tạo đề cương ôn tập, câu hỏi trắc nghiệm, tự luận và đề thi thử bám sát sườn kiến thức từ tài liệu PDF, DOCX, TXT và ảnh chụp. Nhà sáng lập: Nguyễn Đình Anh." />
+  <meta name="keywords" content="OutlineAI, tạo đề cương kiểm tra, ôn tập sát tài liệu, tạo đề thi thử AI, tóm tắt tài liệu học tập, Nguyễn Đình Anh" />
+  <meta name="author" content="Nguyễn Đình Anh" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- Thay URL ben duoi bang link that sau khi deploy len Vercel hoac gan ten mien rieng -->
+  <link rel="canonical" href="https://YOUR-DOMAIN.vercel.app/" />
+  <!-- Dan the xac minh Google Search Console vao day (bo dau comment khi co ma):
+  <meta name="google-site-verification" content="PASTE_YOUR_CODE_HERE" />
+  -->
+
+  <!-- Open Graph / Chia se MXH -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="OutlineAI" />
+  <meta property="og:title" content="OutlineAI — Tạo đề cương kiểm tra sát tài liệu" />
+  <meta property="og:description" content="Tải tài liệu PDF, Word, TXT hoặc ảnh lên và nhận ngay đề cương bám sát sườn kiến thức, checklist ôn tập và đề thi thử tự chấm điểm." />
+  <meta property="og:url" content="https://YOUR-DOMAIN.vercel.app/" />
+  <meta property="og:image" content="https://YOUR-DOMAIN.vercel.app/icons/og-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OutlineAI — Tạo đề cương kiểm tra sát tài liệu" />
+  <meta name="twitter:description" content="Ứng dụng web AI hỗ trợ tạo đề cương ôn tập và thi thử bám sát tài liệu gốc. Sáng lập bởi Nguyễn Đình Anh." />
+  <meta name="twitter:image" content="https://YOUR-DOMAIN.vercel.app/icons/og-banner.png" />
+
+  <!-- PWA & Icons -->
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+  <!-- Structured Data (JSON-LD) giup Google hieu ung dung & nha sang lap -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "OutlineAI",
+    "url": "https://YOUR-DOMAIN.vercel.app/",
+    "description": "Ứng dụng web AI tạo đề cương kiểm tra, câu hỏi ôn tập và đề thi thử bám sát sườn kiến thức của tài liệu người dùng tải lên.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web, Android, iOS (PWA)",
+    "inLanguage": "vi",
+    "author": {
+      "@type": "Person",
+      "name": "Nguyễn Đình Anh"
+    },
+    "creator": {
+      "@type": "Person",
+      "name": "Nguyễn Đình Anh"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "VND"
+    }
+  }
+  </script>
+
+  <!-- Thu vien doc PDF & DOCX phia trinh duyet -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2ff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --sidebar-w: 260px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e1b4b;
+      --surface-muted: #0f172a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --success-bg: rgba(22, 163, 74, 0.18);
+      --warning: #fbbf24;
+      --warning-bg: rgba(217, 119, 6, 0.18);
+      --danger: #f87171;
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--primary); }
+    button, input, select, textarea { font-family: inherit; font-size: 0.95rem; }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar (Desktop) */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .brand-title { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-muted); color: var(--text); }
+    .nav-btn.active { background: var(--surface-2); color: var(--primary); }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Mobile top bar & bottom nav */
+    .mobile-header { display: none; }
+    .bottom-nav { display: none; }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 60px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .hero p { margin: 0; opacity: 0.94; max-width: 68ch; font-size: 0.98rem; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 0.82rem; }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2, .card h3 { margin: 0 0 12px; letter-spacing: -0.01em; }
+    .card h2 { font-size: 1.15rem; }
+    .card h3 { font-size: 1.02rem; }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 22px 16px;
+      text-align: center;
+      background: var(--surface-muted);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--surface-2);
+    }
+    .dropzone strong { color: var(--primary); }
+    .dropzone small { display: block; margin-top: 4px; color: var(--text-muted); }
+
+    .sample-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .file-chip button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 800;
+      padding: 0 2px;
+    }
+
+    textarea, input[type="text"], input[type="password"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--primary); }
+    textarea.source-input { min-height: 210px; resize: vertical; margin-top: 10px; }
+
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: var(--text-muted); }
+    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-soft { background: var(--surface-2); color: var(--primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .status-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.info { background: var(--surface-2); color: var(--primary); }
+    .status-bar.error { background: var(--danger-bg); color: var(--danger); }
+    .status-bar.success { background: var(--success-bg); color: var(--success); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Progress bar */
+    .progress-wrap { background: var(--surface-muted); border-radius: 999px; height: 10px; overflow: hidden; margin-top: 8px; border: 1px solid var(--border); }
+    .progress-fill { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; width: 0%; transition: width 0.25s ease; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .badge { font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; background: var(--surface-2); color: var(--primary); }
+    .badge.ok { background: var(--success-bg); color: var(--success); }
+    .badge.warn { background: var(--warning-bg); color: var(--warning); }
+
+    /* Outline section cards */
+    .sec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .sec-title { margin: 0; font-size: 1.06rem; font-weight: 700; }
+    .check-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: var(--surface-muted);
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+    .check-item.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    .term-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .term-chip { font-size: 0.82rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+
+    /* Split view */
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .source-box {
+      max-height: 600px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      line-height: 1.7;
+    }
+    mark.hl { background: #fde047; color: #0f172a; padding: 1px 4px; border-radius: 4px; }
+
+    /* Quiz */
+    .q-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; background: var(--surface); }
+    .opt-label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-top: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-label:hover { border-color: var(--primary); }
+    .opt-label.correct { border-color: var(--success); background: var(--success-bg); }
+    .opt-label.wrong { border-color: var(--danger); background: var(--danger-bg); }
+    .q-explain { margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: var(--surface-2); font-size: 0.88rem; }
+    .essay-answer { margin-top: 10px; padding: 12px; border-left: 3px solid var(--primary); background: var(--surface-muted); border-radius: 0 9px 9px 0; font-size: 0.9rem; display: none; }
+    .essay-answer.show { display: block; }
+
+    /* Library */
+    .lib-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-muted);
+      margin-bottom: 10px;
+    }
+    .lib-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+    .lib-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* SEO intro section */
+    .seo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+    .seo-box { padding: 14px; border-radius: 12px; background: var(--surface-muted); border: 1px solid var(--border); }
+    .seo-box strong { display: block; margin-bottom: 4px; color: var(--primary); }
+    .seo-box p { margin: 0; font-size: 0.87rem; color: var(--text-muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: none; }
+
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .grid-2, .split-grid, .seo-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .mobile-header .brand { border: 0; padding: 0; margin: 0; }
+      .app-shell { flex-direction: column; }
+      .main { padding: 16px 14px 90px; }
+      .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        z-index: 50;
+        padding: 6px 4px env(safe-area-inset-bottom);
+      }
+      .bottom-nav button {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 6px 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .bottom-nav button.active { color: var(--primary); }
+      .bottom-nav .ico { font-size: 1.15rem; }
+      .toast { bottom: 80px; right: 14px; left: 14px; text-align: center; }
+    }
+
+    /* Print / PDF styles */
+    @media print {
+      .sidebar, .mobile-header, .bottom-nav, .tabs, .no-print, .site-footer { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .main { padding: 0 !important; max-width: none !important; }
+      .card, .sec-card, .q-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+      .essay-answer { display: block !important; }
+      #view-viewer { display: block !important; }
+      #tab-outline, #tab-quiz { display: block !important; }
+      #tab-compare, #tab-export { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="/icons/icon.svg" alt="Logo OutlineAI" />
+      <div>
+        <div class="brand-title">OutlineAI</div>
+        <div class="brand-sub">Tạo đề cương sát tài liệu</div>
+      </div>
+    </div>
+    <nav class="nav-list" aria-label="Điều hướng chính">
+      <button class="nav-btn active" data-view="create">✨ Tạo đề cương</button>
+      <button class="nav-btn" data-view="viewer">📑 Đề cương hiện tại</button>
+      <button class="nav-btn" data-view="library">📚 Thư viện <span class="nav-badge" id="libCount">0</span></button>
+      <button class="nav-btn" data-view="settings">⚙️ Cài đặt API</button>
+      <button class="nav-btn" data-view="about">👤 Nhà sáng lập & Pháp lý</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-outline btn-sm btn-block" id="themeToggleDesktop">🌙 Đổi giao diện Sáng / Tối</button>
+      <div>Nhà sáng lập: <strong>Nguyễn Đình Anh</strong></div>
+      <div>© 2026 OutlineAI · Web App PWA</div>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div class="brand">
+      <img src="/icons/icon.svg" alt="Logo OutlineAI" />
+      <div>
+        <div class="brand-title">OutlineAI</div>
+        <div class="brand-sub">Sáng lập: Nguyễn Đình Anh</div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" id="themeToggleMobile" aria-label="Đổi giao diện">🌓</button>
+  </header>
+
+  <main class="main">
+    <!-- VIEW 1: CREATE -->
+    <section id="view-create" class="view active">
+      <div class="hero">
+        <h1>Tạo đề cương kiểm tra sát sườn kiến thức tài liệu</h1>
+        <p>Tải lên giáo trình, slide, file PDF, Word, ghi chú TXT hoặc ảnh chụp bài học. OutlineAI trích xuất cấu trúc trọng tâm, tạo checklist ôn tập, đối chiếu nguyên văn và sinh đề thi thử tự chấm điểm.</p>
+        <div class="hero-meta">
+          <span class="hero-pill">PDF • DOCX • TXT • Ảnh OCR</span>
+          <span class="hero-pill">Đối chiếu tài liệu gốc</span>
+          <span class="hero-pill">Xuất Word / Markdown / PDF</span>
+          <span class="hero-pill">Nhà sáng lập: Nguyễn Đình Anh</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Nạp tài liệu gốc</h2>
+          <div class="dropzone" id="dropzone">
+            <div>Kéo thả tài liệu vào đây hoặc <strong>bấm để chọn file</strong></div>
+            <small>Hỗ trợ: .txt, .md, .pdf, .docx, .png, .jpg, .webp (ảnh tối đa ~6 MB)</small>
+            <input type="file" id="fileInput" hidden accept=".txt,.md,.pdf,.docx,.png,.jpg,.jpeg,.webp" />
+          </div>
+          <div id="attachedInfo"></div>
+
+          <div class="sample-row">
+            <button type="button" class="btn btn-soft btn-sm" id="btnSampleDigital">Nạp mẫu: Mạch số & Logic</button>
+            <button type="button" class="btn btn-soft btn-sm" id="btnSampleEcon">Nạp mẫu: Kinh tế vi mô</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnClearInput">Xóa nội dung</button>
+          </div>
+
+          <textarea id="sourceText" class="source-input" placeholder="Hoặc dán trực tiếp nội dung giáo trình, ghi chú, đề bài cần lập đề cương kiểm tra tại đây..."></textarea>
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);margin-top:6px;">
+            <span id="charCount">0 ký tự · 0 từ</span>
+            <span id="apiModeIndicator">Chế độ: Server proxy (/api/generate)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Cấu hình đề cương</h2>
+          <div class="form-row">
+            <label for="cfgTitleHint">Tên học phần / chủ đề (tùy chọn)</label>
+            <input type="text" id="cfgTitleHint" placeholder="VD: Ôn tập giữa kỳ Mạch số" />
+          </div>
+          <div class="form-2">
+            <div class="form-row">
+              <label for="cfgLevel">Trình độ</label>
+              <select id="cfgLevel">
+                <option>THPT</option>
+                <option selected>Đại học / Cao đẳng</option>
+                <option>Tự học / Đi làm</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="cfgFocus">Mức độ bám sát</label>
+              <select id="cfgFocus">
+                <option selected>Bám sát 100% sườn tài liệu</option>
+                <option>Tóm lược ý trọng tâm dễ thi</option>
+                <option>Mở rộng câu hỏi vận dụng</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="cfgDifficulty">Độ khó câu hỏi</label>
+            <select id="cfgDifficulty">
+              <option>Cơ bản (Nhớ - Hiểu)</option>
+              <option selected>Cân bằng (Nhớ - Hiểu - Vận dụng)</option>
+              <option>Nâng cao (Phân tích - Vận dụng)</option>
+            </select>
+          </div>
+          <div class="form-2">
+            <div class="form-row">
+              <label for="cfgMcq">Số câu trắc nghiệm</label>
+              <input type="number" id="cfgMcq" min="3" max="20" value="8" />
+            </div>
+            <div class="form-row">
+              <label for="cfgEssay">Số câu tự luận</label>
+              <input type="number" id="cfgEssay" min="1" max="10" value="4" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="btnGenerate">✨ Tạo đề cương sát tài liệu</button>
+          <button type="button" class="btn btn-outline btn-block" id="btnDemo" style="margin-top:8px;">⚡ Xem thử bản Demo (không cần API key)</button>
+          <div class="status-bar" id="statusBar"></div>
+        </div>
+      </div>
+
+      <!-- Rich crawlable SEO overview section -->
+      <section class="card" aria-label="Giới thiệu OutlineAI">
+        <h2>OutlineAI hoạt động như thế nào?</h2>
+        <p style="margin:0;color:var(--text-muted);font-size:0.94rem;">
+          Khác với việc hỏi AI chung chung dễ lan man, <strong>OutlineAI</strong> giữ nguyên khung sườn nội dung từ tài liệu gốc của bạn để xây dựng đề cương ôn tập có kiểm chứng, hỗ trợ học sinh, sinh viên và giáo viên tiết kiệm thời gian chuẩn bị trước mỗi kỳ kiểm tra.
+        </p>
+        <div class="seo-grid">
+          <div class="seo-box">
+            <strong>1. Trích xuất đúng trọng tâm</strong>
+            <p>Hỗ trợ đọc trực tiếp file PDF, DOCX, TXT, Markdown và ảnh chụp bài học bằng công nghệ nhận diện nội dung đa phương thức.</p>
+          </div>
+          <div class="seo-box">
+            <strong>2. Đối chiếu nguyên văn</strong>
+            <p>Mỗi mục trong đề cương đều gắn từ khóa tham chiếu giúp bạn bấm vào là định vị ngay đoạn tương ứng trong tài liệu gốc.</p>
+          </div>
+          <div class="seo-box">
+            <strong>3. Thi thử & xuất file nhanh</strong>
+            <p>Làm bài trắc nghiệm chấm điểm ngay trên web, xem đáp án gợi ý tự luận và tải về dưới dạng Word (.doc), Markdown (.md) hoặc PDF.</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: VIEWER -->
+    <section id="view-viewer" class="view">
+      <div id="viewerEmpty" class="card" style="text-align:center;padding:40px 20px;">
+        <h2>Chưa có đề cương nào đang mở</h2>
+        <p style="color:var(--text-muted);">Hãy tải lên tài liệu ở mục <strong>Tạo đề cương</strong> hoặc bấm <strong>Xem thử bản Demo</strong> để trải nghiệm đầy đủ tính năng.</p>
+        <button class="btn btn-primary" data-jump="create">Đi tới Tạo đề cương</button>
+      </div>
+
+      <div id="viewerBody" style="display:none;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h2 id="vTitle" style="font-size:1.35rem;margin-bottom:4px;"></h2>
+              <p id="vSummary" style="margin:0;color:var(--text-muted);font-size:0.93rem;"></p>
+            </div>
+            <button class="btn btn-outline btn-sm no-print" data-jump="create">+ Đề cương mới</button>
+          </div>
+          <div class="badges" id="vBadges"></div>
+          <div style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;">
+              <span>Tiến độ nắm vững kiến thức</span>
+              <span id="vProgressText">0%</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" id="vProgressFill"></div></div>
+          </div>
+        </div>
+
+        <div class="tabs no-print" role="tablist">
+          <button class="tab-btn active" data-tab="outline">1. Đề cương theo sườn</button>
+          <button class="tab-btn" data-tab="compare">2. Đối chiếu tài liệu gốc</button>
+          <button class="tab-btn" data-tab="quiz">3. Ôn tập & Thi thử</button>
+          <button class="tab-btn" data-tab="export">4. Xuất & Chia sẻ</button>
+        </div>
+
+        <div id="tab-outline" class="tab-panel active"></div>
+
+        <div id="tab-compare" class="tab-panel">
+          <div class="split-grid">
+            <div class="card">
+              <h3>Các mục trong đề cương (bấm từ khóa để đối chiếu)</h3>
+              <div id="compareOutline"></div>
+            </div>
+            <div class="card">
+              <h3>Nội dung tài liệu gốc</h3>
+              <div class="source-box" id="compareSource"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-quiz" class="tab-panel">
+          <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong id="quizSummaryTitle">Bài kiểm tra trắc nghiệm & câu hỏi tự luận</strong>
+              <div style="font-size:0.85rem;color:var(--text-muted);" id="quizScoreLine">Chọn đáp án rồi bấm Nộp bài để chấm điểm tự động.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btnSubmitQuiz">Nộp bài & Chấm điểm</button>
+              <button class="btn btn-outline btn-sm" id="btnResetQuiz">Làm lại</button>
+            </div>
+          </div>
+          <div id="quizMcqWrap"></div>
+          <h3 style="margin:20px 0 10px;">Câu hỏi tự luận / trả lời ngắn (Flash-reveal)</h3>
+          <div id="quizEssayWrap"></div>
+        </div>
+
+        <div id="tab-export" class="tab-panel">
+          <div class="card">
+            <h2>Xuất đề cương & Chia sẻ</h2>
+            <p style="color:var(--text-muted);font-size:0.92rem;margin-top:0;">Tất cả định dạng đều giữ nguyên cấu trúc đề cương, câu hỏi ôn tập và thông tin tác giả <strong>OutlineAI — Nguyễn Đình Anh</strong>.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+              <button class="btn btn-primary" id="btnExpDoc">📄 Tải file Word (.doc)</button>
+              <button class="btn btn-outline" id="btnExpMd">📝 Tải Markdown (.md)</button>
+              <button class="btn btn-outline" id="btnExpJson">🗂️ Tải dữ liệu (.json)</button>
+              <button class="btn btn-outline" id="btnExpCopy">📋 Sao chép toàn bộ</button>
+              <button class="btn btn-soft" id="btnExpPrint">🖨️ In / Lưu PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LIBRARY -->
+    <section id="view-library" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;">Thư viện đề cương đã lưu</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btnBackupExport">Sao lưu JSON</button>
+            <button class="btn btn-outline btn-sm" id="btnBackupImport">Khôi phục JSON</button>
+            <input type="file" id="importJsonInput" accept=".json" hidden />
+          </div>
+        </div>
+        <div class="form-row">
+          <input type="text" id="libSearch" placeholder="Tìm theo tên đề cương hoặc môn học..." />
+        </div>
+        <div id="libList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Cấu hình kết nối AI (Gemini API)</h2>
+        <p style="color:var(--text-muted);font-size:0.92rem;margin-top:0;">
+          Khi triển khai lên Vercel kèm biến môi trường <code>GEMINI_API_KEY</code>, hãy giữ chế độ <strong>Server Proxy</strong> để người dùng sử dụng ngay mà không lộ API key của bạn.
+        </p>
+        <div class="form-row">
+          <label for="apiMode">Chế độ gọi API</label>
+          <select id="apiMode">
+            <option value="server">Server Proxy (/api/generate) — Khuyên dùng khi đã up lên Vercel</option>
+            <option value="byok">Cá nhân (BYOK) — Tự nhập Gemini API key lưu trên trình duyệt này</option>
+          </select>
+        </div>
+
+        <div id="byokFields" style="display:none;">
+          <div class="form-row">
+            <label for="byokKey">Gemini API Key cá nhân</label>
+            <input type="password" id="byokKey" placeholder="AIza..." autocomplete="off" />
+          </div>
+          <div class="form-row">
+            <label for="byokModel">Tên model Gemini</label>
+            <input type="text" id="byokModel" value="gemini-3-flash-preview" />
+          </div>
+          <small style="color:var(--text-muted);display:block;margin-bottom:12px;">
+            Khóa cá nhân chỉ lưu cục bộ trong <code>localStorage</code> trên thiết bị của bạn và không bao giờ gửi về máy chủ nào khác ngoài Google AI.
+          </small>
+        </div>
+
+        <button class="btn btn-primary" id="btnSaveSettings">Lưu cài đặt</button>
+        <button class="btn btn-danger" id="btnWipeAll" style="margin-left:8px;">Xóa toàn bộ dữ liệu cục bộ</button>
+        <div class="status-bar" id="settingsStatus"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ABOUT & LEGAL -->
+    <section id="view-about" class="view">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+          <img src="/icons/icon.svg" alt="OutlineAI" style="width:54px;height:54px;border-radius:14px;" />
+          <div>
+            <h2 style="margin:0;">OutlineAI</h2>
+            <div style="color:var(--text-muted);font-size:0.9rem;">Nhà sáng lập: <strong>Nguyễn Đình Anh</strong> · Bản quyền © 2026</div>
+          </div>
+        </div>
+        <p style="font-size:0.95rem;margin-top:0;">
+          <strong>OutlineAI</strong> được xây dựng với mục tiêu giúp người học biến mọi tài liệu rời rạc thành đề cương ôn tập mạch lạc, sát đúng sườn bài giảng, kèm công cụ tự kiểm tra và đối chiếu nguyên văn nhanh chóng.
+        </p>
+
+        <h3>Lộ trình phát hành</h3>
+        <ul style="color:var(--text-muted);font-size:0.92rem;padding-left:20px;">
+          <li><strong>Giai đoạn 1 (Hiện tại):</strong> Ứng dụng Web chuẩn PWA chạy trên mọi trình duyệt, cài nhanh ra màn hình chính trên Android / iOS / máy tính, hỗ trợ xuất Word, Markdown và PDF.</li>
+          <li><strong>Giai đoạn 2:</strong> Đồng bộ tài khoản đám mây (Google Sign-In + Firestore/Supabase) và quản lý hạn mức theo tài khoản.</li>
+          <li><strong>Giai đoạn 3:</strong> Đóng gói mã nguồn web này lên CH Play (TWA / Capacitor) và App Store (Capacitor + iOS Build) sau khi hoàn tất đăng ký tài khoản nhà phát triển.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Chính sách bảo mật</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin:0;">
+          OutlineAI tôn trọng quyền riêng tư đối với tài liệu học tập của bạn. Nội dung văn bản hoặc ảnh chụp bạn tải lên chỉ được xử lý để tạo đề cương kiểm tra theo yêu cầu. Thư viện đề cương được lưu trực tiếp trong bộ nhớ trình duyệt (<code>localStorage</code>) trên thiết bị của bạn. Ứng dụng không bán hoặc chia sẻ dữ liệu tài liệu cho bên thứ ba phục vụ quảng cáo.
+        </p>
+        <h3 style="margin-top:16px;">Điều khoản sử dụng</h3>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin:0;">
+          Nội dung đề cương và câu hỏi được tạo tự động bởi AI dựa trên tài liệu người dùng cung cấp. Người dùng nên đối chiếu lại với tài liệu gốc hoặc giáo trình chính thức trước khi sử dụng cho bài kiểm tra chính thức. Bạn chịu trách nhiệm bảo đảm quyền sử dụng hợp pháp đối với tài liệu tải lên.
+        </p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div><strong>OutlineAI</strong> — Nhà sáng lập: Nguyễn Đình Anh · © 2026</div>
+      <div><a href="#about" id="footerLegalLink">Chính sách bảo mật & Điều khoản</a></div>
+    </footer>
+  </main>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="bottom-nav" aria-label="Điều hướng di động">
+  <button class="active" data-view="create"><span class="ico">✨</span><span>Tạo</span></button>
+  <button data-view="viewer"><span class="ico">📑</span><span>Đề cương</span></button>
+  <button data-view="library"><span class="ico">📚</span><span>Thư viện</span></button>
+  <button data-view="settings"><span class="ico">⚙️</span><span>API</span></button>
+  <button data-view="about"><span class="ico">👤</span><span>Tác giả</span></button>
+</nav>
+
+<!-- Edit Section Modal -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 style="margin-top:0;">Chỉnh sửa mục đề cương</h3>
+    <div class="form-row">
+      <label for="editHeading">Tiêu đề mục</label>
+      <input type="text" id="editHeading" />
+    </div>
+    <div class="form-row">
+      <label for="editPoints">Ý trọng tâm (mỗi dòng 1 ý)</label>
+      <textarea id="editPoints" rows="6"></textarea>
+    </div>
+    <div class="form-row">
+      <label for="editTerms">Khái niệm / công thức cần nhớ (mỗi dòng 1 mục)</label>
+      <textarea id="editTerms" rows="3"></textarea>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-outline btn-sm" id="btnCancelEdit">Hủy</button>
+      <button class="btn btn-primary btn-sm" id="btnSaveEdit">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'outlineai_library_v1';
+  const SETTINGS_KEY = 'outlineai_settings_v1';
+  const THEME_KEY = 'outlineai_theme_v1';
+
+  const SAMPLES = {
+    digital: {
+      title: 'Mạch số & Logic cơ bản',
+      text: `Chương 1: Hệ đếm và Đại số Boolean
+Hệ nhị phân dùng 2 chữ số 0 và 1. Việc chuyển đổi từ hệ thập phân sang nhị phân thực hiện bằng cách chia liên tiếp cho 2 và lấy phần dư theo thứ tự ngược lại. Mã Gray là mã mà hai giá trị liên tiếp chỉ khác nhau đúng 1 bit, giúp giảm sai số khi chuyển trạng thái.
+Trong đại số Boolean, ba phép toán cơ bản là AND (.), OR (+) và NOT ('). Định lý De Morgan: (A.B)' = A' + B' và (A + B)' = A'.B'.
+
+Chương 2: Cổng logic và Rút gọn hàm bằng bìa Karnaugh
+Các cổng phổ biến gồm AND, OR, NOT, NAND, NOR, XOR. Cổng NAND và NOR là các cổng vạn năng vì có thể xây dựng mọi hàm logic bất kỳ chỉ từ một loại cổng.
+Bìa Karnaugh (K-map) giúp rút gọn biểu thức Boolean trực quan bằng cách khoanh các nhóm 2^k ô kề nhau chứa giá trị 1 (1, 2, 4, 8 ô) và tính cả tính chất cuộn vòng giữa hai mép đối diện.
+
+Chương 3: Mạch tổ hợp và Mạch tuần tự
+Mạch tổ hợp có đầu ra chỉ phụ thuộc vào tổ hợp đầu vào hiện tại (ví dụ: bộ cộng nửa Half-Adder, bộ cộng toàn phần Full-Adder, bộ dồn kênh MUX, bộ giải mã Decoder).
+Mạch tuần tự có đầu ra phụ thuộc cả đầu vào hiện tại lẫn trạng thái trước đó nhờ phần tử nhớ. Phần tử nhớ cơ bản là Latch và Flip-Flop (SR, D, JK, T). Flip-Flop hoạt động đồng bộ theo cạnh xung nhịp (clock edge), còn Latch nhạy theo mức xung.`
+    },
+    econ: {
+      title: 'Kinh tế vi mô — Cung, Cầu và Thị trường',
+      text: `Phần 1: Quy luật cung và cầu
+Cầu (Demand) thể hiện lượng hàng hóa người mua sẵn sàng và có khả năng mua ở các mức giá khác nhau trong điều kiện các yếu tố khác không đổi (ceteris paribus). Quy luật cầu chỉ ra giá tăng thì lượng cầu giảm.
+Cung (Supply) thể hiện lượng hàng người bán sẵn sàng bán ở các mức giá khác nhau. Quy luật cung cho thấy giá tăng thì lượng cung tăng.
+Điểm cân bằng thị trường (E) xảy ra khi lượng cung bằng lượng cầu (Qs = Qd). Khi giá cao hơn mức cân bằng sẽ xảy ra dư thừa (surplus); khi thấp hơn sẽ xảy ra thiếu hụt (shortage).
+
+Phần 2: Độ co giãn của cầu theo giá
+Độ co giãn của cầu theo giá (Ed) đo phần trăm thay đổi lượng cầu khi giá thay đổi 1%.
+- Nếu |Ed| > 1: Cầu co giãn nhiều (giảm giá làm tăng tổng doanh thu).
+- Nếu |Ed| < 1: Cầu ít co giãn (tăng giá làm tăng tổng doanh thu).
+- Nếu |Ed| = 1: Co giãn đơn vị (tổng doanh thu đạt cực đại).
+
+Phần 3: Cấu trúc thị trường
+Thị trường cạnh tranh hoàn hảo có rất nhiều người mua và bán, sản phẩm đồng nhất, thông tin đầy đủ và tự do gia nhập/rút lui nên doanh nghiệp là người chấp nhận giá (P = MC tại mức tối đa hóa lợi nhuận).
+Thị trường độc quyền thuần túy chỉ có một người bán duy nhất, có rào cản gia nhập cao và sản phẩm không có thay thế gần; doanh nghiệp có sức mạnh định giá và tối đa hóa lợi nhuận tại MR = MC.`
+    }
+  };
+
+  const DEMO_OUTLINES = {
+    digital: {
+      title: 'Đề cương ôn tập Mạch số & Logic cơ bản',
+      subject: 'Kỹ thuật số / Điện tử',
+      summary: 'Hệ thống hóa 3 chương trọng tâm từ tài liệu gốc: hệ đếm & đại số Boolean, cổng logic & bìa Karnaugh, mạch tổ hợp & mạch tuần tự.',
+      sourceCoverage: 98,
+      estimatedMinutes: 40,
+      sections: [
+        {
+          id: 'sec-1',
+          heading: '1. Hệ đếm và Đại số Boolean',
+          importance: 'Cao',
+          sourceRef: 'Định lý De Morgan',
+          keyPoints: [
+            'Hệ nhị phân chỉ gồm 0 và 1; chuyển từ thập phân sang nhị phân bằng cách chia liên tiếp cho 2, đọc dư ngược.',
+            'Mã Gray có hai giá trị liền kề chỉ khác đúng 1 bit nhằm hạn chế sai số chuyển trạng thái.',
+            'Ba phép toán cơ bản của đại số Boolean gồm AND (.), OR (+), NOT (\').'
+          ],
+          formulasOrTerms: ['(A.B)\' = A\' + B\'', '(A + B)\' = A\'.B\'', 'Mã Gray']
+        },
+        {
+          id: 'sec-2',
+          heading: '2. Cổng logic và Rút gọn hàm bằng bìa Karnaugh',
+          importance: 'Cao',
+          sourceRef: 'cổng vạn năng',
+          keyPoints: [
+            'Cổng NAND và NOR là cổng vạn năng vì tổng hợp được mọi hàm logic.',
+            'Bìa Karnaugh rút gọn biểu thức bằng cách khoanh các nhóm 2^k ô số 1 liền kề (1, 2, 4, 8...).',
+            'Cần lưu ý tính chất cuộn vòng nối liền hai mép đối diện của bìa Karnaugh.'
+          ],
+          formulasOrTerms: ['NAND / NOR (vạn năng)', 'Nhóm 2^k ô kề nhau']
+        },
+        {
+          id: 'sec-3',
+          heading: '3. Mạch tổ hợp và Mạch tuần tự',
+          importance: 'Cao',
+          sourceRef: 'phần tử nhớ',
+          keyPoints: [
+            'Mạch tổ hợp: đầu ra chỉ phụ thuộc đầu vào hiện tại (Half-Adder, Full-Adder, MUX, Decoder).',
+            'Mạch tuần tự: đầu ra phụ thuộc đầu vào hiện tại và trạng thái trước đó nhờ phần tử nhớ.',
+            'Flip-Flop (SR, D, JK, T) nhạy theo cạnh xung nhịp; Latch nhạy theo mức xung.'
+          ],
+          formulasOrTerms: ['Half-Adder / Full-Adder', 'Flip-Flop (cạnh xung)', 'Latch (mức xung)']
+        }
+      ],
+      mcqQuestions: [
+        {
+          id: 'mcq-1', sectionId: 'sec-1', level: 'Nhớ',
+          question: 'Đặc điểm nổi bật nhất của mã Gray là gì?',
+          options: ['Biểu diễn số âm trực tiếp', 'Hai giá trị liên tiếp chỉ khác đúng 1 bit', 'Dùng 16 ký tự từ 0 đến F', 'Chỉ dùng cho phép chia nhị phân'],
+          answerIndex: 1,
+          explanation: 'Theo Chương 1, mã Gray có hai giá trị liên tiếp chỉ khác nhau 1 bit để giảm sai số khi chuyển trạng thái.'
+        },
+        {
+          id: 'mcq-2', sectionId: 'sec-1', level: 'Hiểu',
+          question: 'Theo định lý De Morgan, biểu thức (A + B)\' tương đương với:',
+          options: ['A\' + B\'', 'A.B', 'A\'.B\'', '(A.B)\''],
+          answerIndex: 2,
+          explanation: 'Định lý De Morgan quy định (A + B)\' = A\'.B\'.'
+        },
+        {
+          id: 'mcq-3', sectionId: 'sec-2', level: 'Nhớ',
+          question: 'Cặp cổng nào được gọi là cổng vạn năng?',
+          options: ['AND và OR', 'XOR và XNOR', 'NAND và NOR', 'NOT và AND'],
+          answerIndex: 2,
+          explanation: 'Tài liệu nêu rõ NAND và NOR là cổng vạn năng vì xây dựng được mọi hàm logic bất kỳ.'
+        },
+        {
+          id: 'mcq-4', sectionId: 'sec-2', level: 'Hiểu',
+          question: 'Khi rút gọn bằng bìa Karnaugh, số ô số 1 trong mỗi nhóm khoanh phải có dạng:',
+          options: ['Số lẻ bất kỳ', 'Bội của 3', '2^k (1, 2, 4, 8...)', 'Lớn hơn 5 ô'],
+          answerIndex: 2,
+          explanation: 'Các nhóm hợp lệ trong K-map gồm 2^k ô kề nhau có giá trị 1.'
+        },
+        {
+          id: 'mcq-5', sectionId: 'sec-3', level: 'Hiểu',
+          question: 'Sự khác nhau cốt lõi giữa mạch tuần tự và mạch tổ hợp là:',
+          options: ['Mạch tuần tự chỉ dùng cổng XOR', 'Mạch tuần tự có phần tử nhớ trạng thái trước đó', 'Mạch tổ hợp luôn cần xung clock', 'Mạch tổ hợp không có đầu ra'],
+          answerIndex: 1,
+          explanation: 'Đầu ra mạch tuần tự phụ thuộc cả đầu vào hiện tại lẫn trạng thái trước đó nhờ Latch hoặc Flip-Flop.'
+        },
+        {
+          id: 'mcq-6', sectionId: 'sec-3', level: 'Hiểu',
+          question: 'Điểm khác nhau về xung điều khiển giữa Flip-Flop và Latch là:',
+          options: ['Flip-Flop nhạy theo cạnh xung, Latch nhạy theo mức xung', 'Flip-Flop không dùng xung nhịp', 'Latch chỉ hoạt động với nguồn âm', 'Không có sự khác biệt nào'],
+          answerIndex: 0,
+          explanation: 'Flip-Flop đồng bộ theo cạnh xung nhịp (clock edge), còn Latch nhạy theo mức xung.'
+        }
+      ],
+      essayQuestions: [
+        {
+          id: 'essay-1', sectionId: 'sec-1', level: 'Hiểu',
+          question: 'Phát biểu định lý De Morgan và nêu cách chuyển số thập phân sang nhị phân.',
+          sampleAnswer: 'Định lý De Morgan: (A.B)\' = A\' + B\' và (A + B)\' = A\'.B\'. Chuyển thập phân sang nhị phân bằng cách chia liên tiếp số đó cho 2 cho đến khi thương bằng 0 rồi đọc phần dư từ dưới lên (ngược lại).',
+          rubric: 'Đúng 2 công thức De Morgan (1đ); đúng quy tắc chia 2 đọc dư ngược (1đ).'
+        },
+        {
+          id: 'essay-2', sectionId: 'sec-3', level: 'Vận dụng',
+          question: 'Phân biệt mạch tổ hợp và mạch tuần tự, nêu ít nhất 2 ví dụ cho mỗi loại dựa trên tài liệu.',
+          sampleAnswer: 'Mạch tổ hợp có đầu ra chỉ phụ thuộc đầu vào hiện tại (ví dụ: Half-Adder, Full-Adder, MUX, Decoder). Mạch tuần tự có phần tử nhớ nên đầu ra phụ thuộc cả đầu vào hiện tại và trạng thái trước đó (ví dụ: Latch, Flip-Flop D/JK/T/SR).',
+          rubric: 'Phân biệt đúng cơ chế phụ thuộc trạng thái (1đ); đủ 2 ví dụ mỗi loại (1đ).'
+        }
+      ]
+    },
+    econ: {
+      title: 'Đề cương ôn tập Kinh tế vi mô — Cung, Cầu & Thị trường',
+      subject: 'Kinh tế vi mô',
+      summary: 'Tổng hợp đầy đủ quy luật cung cầu, điểm cân bằng, độ co giãn theo giá và phân biệt cạnh tranh hoàn hảo với độc quyền thuần túy.',
+      sourceCoverage: 97,
+      estimatedMinutes: 35,
+      sections: [
+        {
+          id: 'sec-1',
+          heading: '1. Quy luật cung và cầu',
+          importance: 'Cao',
+          sourceRef: 'Điểm cân bằng thị trường',
+          keyPoints: [
+            'Cầu (Demand): giá tăng thì lượng cầu giảm khi các yếu tố khác không đổi (ceteris paribus).',
+            'Cung (Supply): giá tăng thì lượng cung tăng.',
+            'Cân bằng tại Qs = Qd; giá cao hơn gây dư thừa (surplus), thấp hơn gây thiếu hụt (shortage).'
+          ],
+          formulasOrTerms: ['ceteris paribus', 'Qs = Qd', 'Surplus / Shortage']
+        },
+        {
+          id: 'sec-2',
+          heading: '2. Độ co giãn của cầu theo giá',
+          importance: 'Cao',
+          sourceRef: 'tổng doanh thu',
+          keyPoints: [
+            '|Ed| > 1: cầu co giãn nhiều → giảm giá làm tăng tổng doanh thu.',
+            '|Ed| < 1: cầu ít co giãn → tăng giá làm tăng tổng doanh thu.',
+            '|Ed| = 1: co giãn đơn vị → tổng doanh thu đạt cực đại.'
+          ],
+          formulasOrTerms: ['|Ed| > 1', '|Ed| < 1', '|Ed| = 1']
+        },
+        {
+          id: 'sec-3',
+          heading: '3. Cấu trúc thị trường',
+          importance: 'Cao',
+          sourceRef: 'độc quyền thuần túy',
+          keyPoints: [
+            'Cạnh tranh hoàn hảo: nhiều người mua/bán, sản phẩm đồng nhất, chấp nhận giá (P = MC).',
+            'Độc quyền thuần túy: 1 người bán, rào cản gia nhập cao, tối đa hóa lợi nhuận tại MR = MC.'
+          ],
+          formulasOrTerms: ['P = MC (CTHH)', 'MR = MC (Độc quyền)']
+        }
+      ],
+      mcqQuestions: [
+        {
+          id: 'mcq-1', sectionId: 'sec-1', level: 'Nhớ',
+          question: 'Khi giá thị trường cao hơn mức giá cân bằng, hiện tượng nào xảy ra?',
+          options: ['Thiếu hụt (shortage)', 'Dư thừa (surplus)', 'Cân bằng mới ngay lập tức', 'Cầu tăng vô hạn'],
+          answerIndex: 1,
+          explanation: 'Giá cao hơn cân bằng khiến Qs > Qd, gây ra dư thừa hàng hóa.'
+        },
+        {
+          id: 'mcq-2', sectionId: 'sec-2', level: 'Hiểu',
+          question: 'Nếu cầu ít co giãn (|Ed| < 1), muốn tăng tổng doanh thu doanh nghiệp nên:',
+          options: ['Giảm giá bán', 'Tăng giá bán', 'Ngừng sản xuất', 'Giữ nguyên giá'],
+          answerIndex: 1,
+          explanation: 'Khi |Ed| < 1, phần trăm giảm lượng cầu nhỏ hơn phần trăm tăng giá nên tăng giá giúp tăng tổng doanh thu.'
+        },
+        {
+          id: 'mcq-3', sectionId: 'sec-3', level: 'Nhớ',
+          question: 'Doanh nghiệp độc quyền thuần túy tối đa hóa lợi nhuận tại điều kiện:',
+          options: ['Qs = Qd', '|Ed| = 1', 'MR = MC', 'P = 0'],
+          answerIndex: 2,
+          explanation: 'Tài liệu nêu rõ doanh nghiệp độc quyền thuần túy tối đa hóa lợi nhuận tại MR = MC.'
+        },
+        {
+          id: 'mcq-4', sectionId: 'sec-3', level: 'Hiểu',
+          question: 'Vì sao doanh nghiệp trong thị trường cạnh tranh hoàn hảo là người chấp nhận giá?',
+          options: ['Do có rào cản gia nhập cao', 'Do có rất nhiều người mua/bán và sản phẩm đồng nhất', 'Do chính phủ ấn định', 'Do MR > P'],
+          answerIndex: 1,
+          explanation: 'Nhiều người mua/bán, sản phẩm đồng nhất và thông tin đầy đủ khiến không ai đơn lẻ điều khiển được giá.'
+        }
+      ],
+      essayQuestions: [
+        {
+          id: 'essay-1', sectionId: 'sec-2', level: 'Vận dụng',
+          question: 'Phân tích mối quan hệ giữa độ co giãn của cầu theo giá (Ed) và tổng doanh thu trong 3 trường hợp.',
+          sampleAnswer: '|Ed| > 1 (cầu co giãn nhiều): giảm giá làm tăng tổng doanh thu. |Ed| < 1 (cầu ít co giãn): tăng giá làm tăng tổng doanh thu. |Ed| = 1 (co giãn đơn vị): tổng doanh thu đạt cực đại.',
+          rubric: 'Đủ 3 trường hợp và đúng chiều biến động tổng doanh thu.'
+        }
+      ]
+    }
+  };
+
+  let state = {
+    library: loadJson(STORAGE_KEY, []),
+    settings: loadJson(SETTINGS_KEY, { mode: 'server', key: '', model: 'gemini-3-flash-preview' }),
+    activeId: null,
+    attachedFile: null, // { name, type, imageBase64, imageMimeType }
+    quizAnswers: {},
+    quizSubmitted: false,
+    editingSectionIdx: null,
+    activeHighlight: ''
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function saveLibrary() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.library)); updateLibCount(); }
+  function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); updateApiIndicator(); }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function setStatus(id, type, msg) {
+    const el = document.getElementById(id);
+    if (!msg) { el.className = 'status-bar'; el.textContent = ''; return; }
+    el.className = `status-bar show ${type}`;
+    el.textContent = msg;
+  }
+
+  function getActiveOutline() {
+    return state.library.find((x) => x.id === state.activeId) || null;
+  }
+
+  function updateLibCount() {
+    document.getElementById('libCount').textContent = state.library.length;
+  }
+
+  function updateApiIndicator() {
+    const el = document.getElementById('apiModeIndicator');
+    if (state.settings.mode === 'byok') {
+      el.textContent = state.settings.key ? `Chế độ: BYOK (${state.settings.model || 'gemini-3-flash-preview'})` : 'Chế độ: BYOK (chưa nhập key)';
+    } else {
+      el.textContent = 'Chế độ: Server proxy (/api/generate)';
+    }
+  }
+
+  // Theme
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem(THEME_KEY, t);
+  }
+  const savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+  function toggleTheme() {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+
+  // Navigation
+  function switchView(name) {
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
+    document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+    if (name === 'library') renderLibrary();
+    if (name === 'viewer') renderViewer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-view]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+  document.querySelectorAll('[data-jump]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.jump)));
+  document.getElementById('footerLegalLink').addEventListener('click', (e) => { e.preventDefault(); switchView('about'); });
+
+  // Viewer Tabs
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
+    });
+  });
+
+  // Char / word count
+  const sourceInput = document.getElementById('sourceText');
+  function updateCount() {
+    const val = sourceInput.value.trim();
+    const words = val ? val.split(/\s+/).length : 0;
+    document.getElementById('charCount').textContent = `${val.length.toLocaleString('vi-VN')} ký tự · ${words.toLocaleString('vi-VN')} từ`;
+  }
+  sourceInput.addEventListener('input', updateCount);
+
+  // Samples
+  document.getElementById('btnSampleDigital').addEventListener('click', () => {
+    state.attachedFile = null;
+    renderAttached();
+    sourceInput.value = SAMPLES.digital.text;
+    document.getElementById('cfgTitleHint').value = SAMPLES.digital.title;
+    updateCount();
+    toast('Đã nạp tài liệu mẫu: Mạch số & Logic');
+  });
+  document.getElementById('btnSampleEcon').addEventListener('click', () => {
+    state.attachedFile = null;
+    renderAttached();
+    sourceInput.value = SAMPLES.econ.text;
+    document.getElementById('cfgTitleHint').value = SAMPLES.econ.title;
+    updateCount();
+    toast('Đã nạp tài liệu mẫu: Kinh tế vi mô');
+  });
+  document.getElementById('btnClearInput').addEventListener('click', () => {
+    state.attachedFile = null;
+    renderAttached();
+    sourceInput.value = '';
+    document.getElementById('cfgTitleHint').value = '';
+    setStatus('statusBar', '', '');
+    updateCount();
+  });
+
+  // File dropzone & parsing
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+    fileInput.value = '';
+  });
+
+  function renderAttached() {
+    const box = document.getElementById('attachedInfo');
+    if (!state.attachedFile) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="file-chip">📎 ${esc(state.attachedFile.name)} <button type="button" id="removeAttached" aria-label="Gỡ file">×</button></div>`;
+    document.getElementById('removeAttached').addEventListener('click', () => { state.attachedFile = null; renderAttached(); });
+  }
+
+  async function handleFile(file) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    setStatus('statusBar', 'info', `Đang đọc file ${file.name}...`);
+    try {
+      if (['txt', 'md'].includes(ext)) {
+        const text = await file.text();
+        sourceInput.value = text;
+        state.attachedFile = { name: file.name, type: 'text' };
+        updateCount();
+        renderAttached();
+        setStatus('statusBar', 'success', `Đã nạp văn bản từ ${file.name}.`);
+      } else if (ext === 'pdf') {
+        if (!window.pdfjsLib) throw new Error('Thư viện đọc PDF chưa tải xong (cần kết nối Internet).');
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        let out = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 40); i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          out += `\n--- Trang ${i} ---\n` + content.items.map((it) => it.str).join(' ');
+        }
+        sourceInput.value = out.trim();
+        state.attachedFile = { name: `${file.name} (${pdf.numPages} trang)`, type: 'pdf' };
+        updateCount();
+        renderAttached();
+        setStatus('statusBar', 'success', `Đã trích xuất chữ từ PDF (${Math.min(pdf.numPages, 40)}/${pdf.numPages} trang).`);
+      } else if (ext === 'docx') {
+        if (!window.mammoth) throw new Error('Thư viện đọc DOCX chưa tải xong (cần kết nối Internet).');
+        const buf = await file.arrayBuffer();
+        const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+        sourceInput.value = (res.value || '').trim();
+        state.attachedFile = { name: file.name, type: 'docx' };
+        updateCount();
+        renderAttached();
+        setStatus('statusBar', 'success', `Đã trích xuất nội dung từ file Word ${file.name}.`);
+      } else if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+        if (file.size > 6 * 1024 * 1024) throw new Error('Ảnh vượt quá 6 MB. Vui lòng nén hoặc cắt gọn ảnh.');
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        state.attachedFile = { name: file.name, type: 'image', imageBase64: base64, imageMimeType: file.type || 'image/jpeg' };
+        renderAttached();
+        setStatus('statusBar', 'success', `Đã đính kèm ảnh ${file.name}. Khi bấm Tạo đề cương, AI sẽ tự đọc chữ trong ảnh.`);
+      } else {
+        throw new Error('Định dạng file chưa được hỗ trợ. Vui lòng chọn .txt, .md, .pdf, .docx hoặc ảnh.');
+      }
+    } catch (err) {
+      setStatus('statusBar', 'error', err.message || 'Không thể đọc file.');
+    }
+  }
+
+  // Client-side BYOK Gemini call (only if user picks BYOK mode in Settings)
+  async function callGeminiDirect(payload) {
+    const key = state.settings.key.trim();
+    if (!key) throw new Error('Bạn đang chọn chế độ Cá nhân (BYOK) nhưng chưa nhập Gemini API key trong Cài đặt API.');
+    const model = (state.settings.model || 'gemini-3-flash-preview').trim();
+    const prompt = payload.action === 'moreQuestions'
+      ? `Dựa chặt chẽ vào mục "${payload.section?.heading || ''}" và tài liệu dưới đây, tạo thêm 3 câu trắc nghiệm và 2 câu tự luận ngắn. Trả về DUY NHẤT JSON: {"mcqQuestions":[{"id":"mcq-x1","sectionId":"${payload.section?.id || 'sec-1'}","question":"...","options":["A","B","C","D"],"answerIndex":0,"explanation":"...","level":"Vận dụng"}],"essayQuestions":[{"id":"essay-x1","sectionId":"${payload.section?.id || 'sec-1'}","question":"...","sampleAnswer":"...","rubric":"...","level":"Vận dụng"}]}\nTài liệu:\n${String(payload.sourceText || '').slice(0, 18000)}`
+      : `Bạn là chuyên gia tạo đề cương kiểm tra cho OutlineAI (nhà sáng lập Nguyễn Đình Anh). Hãy bám sát 100% tài liệu gốc. Trình độ: ${payload.config.level}. Mức bám sát: ${payload.config.focus}. Độ khó: ${payload.config.difficulty}. Số câu trắc nghiệm: ${payload.config.mcqCount}. Số câu tự luận: ${payload.config.essayCount}. ${payload.config.titleHint ? 'Tên gợi ý: ' + payload.config.titleHint : ''}\nTrả về DUY NHẤT JSON hợp lệ có các khóa: title, subject, summary, sourceCoverage, estimatedMinutes, extractedSource, sections[{id,heading,importance,sourceRef,keyPoints[],formulasOrTerms[]}], mcqQuestions[{id,sectionId,question,options[4],answerIndex,explanation,level}], essayQuestions[{id,sectionId,question,sampleAnswer,rubric,level}].\n--- TÀI LIỆU ---\n${payload.sourceText || 'Đọc nội dung trong ảnh đính kèm.'}`;
+
+    const parts = [{ text: prompt }];
+    if (payload.action === 'generate' && payload.imageBase64) {
+      parts.push({ inlineData: { mimeType: payload.imageMimeType || 'image/jpeg', data: payload.imageBase64 } });
+    }
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0.25, responseMimeType: 'application/json' }
+      })
+    });
+    if (!resp.ok) throw new Error(`Lỗi Gemini API (mã ${resp.status}). Kiểm tra lại API key và tên model.`);
+    const data = await resp.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+    const cleaned = raw.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+    return JSON.parse(cleaned);
+  }
+
+  async function requestAi(payload) {
+    if (state.settings.mode === 'byok') {
+      return await callGeminiDirect(payload);
+    }
+    const resp = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const text = await resp.text();
+    let json = {};
+    try { json = JSON.parse(text); } catch {}
+    if (!resp.ok) {
+      if (resp.status === 404) {
+        throw new Error('Không tìm thấy /api/generate (bạn có thể đang mở file HTML trực tiếp chưa deploy lên Vercel). Hãy bấm "Xem thử bản Demo" hoặc chuyển sang chế độ BYOK trong Cài đặt API.');
+      }
+      throw new Error(json.error || `Lỗi kết nối server (mã ${resp.status}).`);
+    }
+    return json.result;
+  }
+
+  function createLibraryEntry(data, sourceText) {
+    const entry = {
+      id: 'ol_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      createdAt: new Date().toISOString(),
+      sourceText: sourceText || data.extractedSource || '',
+      checked: {},
+      data
+    };
+    state.library.unshift(entry);
+    state.activeId = entry.id;
+    state.quizAnswers = {};
+    state.quizSubmitted = false;
+    state.activeHighlight = '';
+    saveLibrary();
+    return entry;
+  }
+
+  // Generate button
+  document.getElementById('btnGenerate').addEventListener('click', async () => {
+    const text = sourceInput.value.trim();
+    const hasImg = Boolean(state.attachedFile?.imageBase64);
+    if (!text && !hasImg) {
+      setStatus('statusBar', 'error', 'Vui lòng dán nội dung hoặc tải lên tài liệu / ảnh trước.');
+      return;
+    }
+    const config = {
+      titleHint: document.getElementById('cfgTitleHint').value.trim(),
+      level: document.getElementById('cfgLevel').value,
+      focus: document.getElementById('cfgFocus').value,
+      difficulty: document.getElementById('cfgDifficulty').value,
+      mcqCount: Math.max(3, Math.min(20, Number(document.getElementById('cfgMcq').value || 8))),
+      essayCount: Math.max(1, Math.min(10, Number(document.getElementById('cfgEssay').value || 4)))
+    };
+
+    const btn = document.getElementById('btnGenerate');
+    btn.disabled = true;
+    setStatus('statusBar', 'info', 'Đang phân tích sườn kiến thức và tạo đề cương kiểm tra...');
+    try {
+      const result = await requestAi({
+        action: 'generate',
+        sourceText: text,
+        imageBase64: hasImg ? state.attachedFile.imageBase64 : '',
+        imageMimeType: hasImg ? state.attachedFile.imageMimeType : '',
+        config
+      });
+      createLibraryEntry(result, text || result.extractedSource || '');
+      setStatus('statusBar', 'success', 'Tạo đề cương thành công!');
+      toast('Đã tạo và lưu đề cương vào thư viện.');
+      switchView('viewer');
+    } catch (err) {
+      setStatus('statusBar', 'error', err.message || 'Tạo đề cương thất bại.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Demo button (works completely offline)
+  document.getElementById('btnDemo').addEventListener('click', () => {
+    const curText = sourceInput.value.toLowerCase();
+    const key = (curText.includes('cung') || curText.includes('độc quyền') || curText.includes('co giãn')) ? 'econ' : 'digital';
+    const sampleData = JSON.parse(JSON.stringify(DEMO_OUTLINES[key]));
+    const srcText = SAMPLES[key].text;
+    createLibraryEntry(sampleData, srcText);
+    toast('Đã mở đề cương Demo (đầy đủ 4 tab tính năng)!');
+    switchView('viewer');
+  });
+
+  // Render Viewer
+  function computeProgress(entry) {
+    let total = 0, done = 0;
+    (entry.data.sections || []).forEach((s, si) => {
+      (s.keyPoints || []).forEach((_, pi) => {
+        total++;
+        if (entry.checked[`${si}:${pi}`]) done++;
+      });
+    });
+    return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+  }
+
+  function renderViewer() {
+    const entry = getActiveOutline();
+    const empty = document.getElementById('viewerEmpty');
+    const body = document.getElementById('viewerBody');
+    if (!entry) { empty.style.display = 'block'; body.style.display = 'none'; return; }
+    empty.style.display = 'none';
+    body.style.display = 'block';
+
+    const d = entry.data;
+    document.getElementById('vTitle').textContent = d.title || 'Đề cương kiểm tra';
+    document.getElementById('vSummary').textContent = d.summary || '';
+    const prog = computeProgress(entry);
+    document.getElementById('vProgressText').textContent = `${prog.done}/${prog.total} ý (${prog.pct}%)`;
+    document.getElementById('vProgressFill').style.width = `${prog.pct}%`;
+    document.getElementById('vBadges').innerHTML = `
+      <span class="badge">${esc(d.subject || 'Tổng hợp')}</span>
+      <span class="badge ok">Sát tài liệu ~${esc(d.sourceCoverage ?? 95)}%</span>
+      <span class="badge">~${esc(d.estimatedMinutes ?? 40)} phút ôn</span>
+      <span class="badge">${(d.mcqQuestions || []).length} trắc nghiệm · ${(d.essayQuestions || []).length} tự luận</span>
+    `;
+
+    renderOutlineTab(entry);
+    renderCompareTab(entry);
+    renderQuizTab(entry);
+  }
+
+  function renderOutlineTab(entry) {
+    const wrap = document.getElementById('tab-outline');
+    wrap.innerHTML = (entry.data.sections || []).map((sec, si) => {
+      const impClass = String(sec.importance).toLowerCase().includes('cao') ? 'warn' : '';
+      const items = (sec.keyPoints || []).map((pt, pi) => {
+        const k = `${si}:${pi}`;
+        const checked = Boolean(entry.checked[k]);
+        return `<label class="check-item ${checked ? 'done' : ''}">
+          <input type="checkbox" data-check="${k}" ${checked ? 'checked' : ''} />
+          <span>${esc(pt)}</span>
+        </label>`;
+      }).join('');
+      const terms = (sec.formulasOrTerms || []).map((t) => `<span class="term-chip">${esc(t)}</span>`).join('');
+      return `<article class="sec-card">
+        <div class="sec-head">
+          <div>
+            <h3 class="sec-title">${esc(sec.heading)}</h3>
+            <div class="badges" style="margin-top:6px;">
+              <span class="badge ${impClass}">Trọng tâm: ${esc(sec.importance || 'Cao')}</span>
+              ${sec.sourceRef ? `<span class="badge">Từ khóa gốc: "${esc(sec.sourceRef)}"</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-outline btn-sm" data-edit="${si}">✏️ Sửa mục</button>
+            <button class="btn btn-soft btn-sm" data-more="${si}">+ Thêm câu hỏi</button>
+          </div>
+        </div>
+        ${items}
+        ${terms ? `<div class="term-list">${terms}</div>` : ''}
+      </article>`;
+    }).join('');
+
+    wrap.querySelectorAll('[data-check]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        entry.checked[cb.dataset.check] = cb.checked;
+        saveLibrary();
+        cb.closest('.check-item').classList.toggle('done', cb.checked);
+        const prog = computeProgress(entry);
+        document.getElementById('vProgressText').textContent = `${prog.done}/${prog.total} ý (${prog.pct}%)`;
+        document.getElementById('vProgressFill').style.width = `${prog.pct}%`;
+      });
+    });
+
+    wrap.querySelectorAll('[data-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => openEditModal(Number(btn.dataset.edit)));
+    });
+
+    wrap.querySelectorAll('[data-more]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const si = Number(btn.dataset.more);
+        const sec = entry.data.sections[si];
+        btn.disabled = true;
+        btn.textContent = 'Đang tạo...';
+        try {
+          const extra = await requestAi({ action: 'moreQuestions', sourceText: entry.sourceText, section: sec });
+          if (Array.isArray(extra.mcqQuestions)) entry.data.mcqQuestions.push(...extra.mcqQuestions);
+          if (Array.isArray(extra.essayQuestions)) entry.data.essayQuestions.push(...extra.essayQuestions);
+          saveLibrary();
+          renderViewer();
+          toast('Đã thêm câu hỏi mới vào tab Ôn tập & Thi thử!');
+        } catch (err) {
+          toast(err.message || 'Cần cấu hình server API / BYOK để tạo thêm câu hỏi.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '+ Thêm câu hỏi';
+        }
+      });
+    });
+  }
+
+  // Edit modal
+  function openEditModal(si) {
+    const entry = getActiveOutline();
+    if (!entry) return;
+    state.editingSectionIdx = si;
+    const sec = entry.data.sections[si];
+    document.getElementById('editHeading').value = sec.heading || '';
+    document.getElementById('editPoints').value = (sec.keyPoints || []).join('\n');
+    document.getElementById('editTerms').value = (sec.formulasOrTerms || []).join('\n');
+    document.getElementById('editModal').classList.add('open');
+  }
+  document.getElementById('btnCancelEdit').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+  document.getElementById('btnSaveEdit').addEventListener('click', () => {
+    const entry = getActiveOutline();
+    if (!entry || state.editingSectionIdx === null) return;
+    const sec = entry.data.sections[state.editingSectionIdx];
+    sec.heading = document.getElementById('editHeading').value.trim() || sec.heading;
+    sec.keyPoints = document.getElementById('editPoints').value.split('\n').map((s) => s.trim()).filter(Boolean);
+    sec.formulasOrTerms = document.getElementById('editTerms').value.split('\n').map((s) => s.trim()).filter(Boolean);
+    saveLibrary();
+    document.getElementById('editModal').classList.remove('open');
+    renderViewer();
+    toast('Đã lưu thay đổi mục đề cương.');
+  });
+
+  // Compare Tab
+  function renderCompareTab(entry) {
+    const left = document.getElementById('compareOutline');
+    const right = document.getElementById('compareSource');
+    left.innerHTML = (entry.data.sections || []).map((s) => `
+      <div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface-muted);">
+        <strong style="font-size:0.93rem;">${esc(s.heading)}</strong>
+        ${s.sourceRef ? `<div><button type="button" class="btn btn-soft btn-sm" style="margin-top:6px;" data-hl="${esc(s.sourceRef)}">🔍 Tìm "${esc(s.sourceRef)}"</button></div>` : ''}
+      </div>
+    `).join('');
+
+    const raw = entry.sourceText || 'Không có văn bản gốc lưu kèm (tài liệu ảnh).';
+    if (state.activeHighlight) {
+      const escapedRaw = esc(raw);
+      const safeNeedle = esc(state.activeHighlight).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${safeNeedle})`, 'gi');
+      right.innerHTML = escapedRaw.replace(regex, '<mark class="hl">$1</mark>');
+      const firstMark = right.querySelector('mark.hl');
+      if (firstMark) firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      right.textContent = raw;
+    }
+
+    left.querySelectorAll('[data-hl]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.activeHighlight = b.dataset.hl;
+        renderCompareTab(entry);
+      });
+    });
+  }
+
+  // Quiz Tab
+  function renderQuizTab(entry) {
+    const mcqWrap = document.getElementById('quizMcqWrap');
+    const mcqs = entry.data.mcqQuestions || [];
+    mcqWrap.innerHTML = mcqs.map((q, qi) => {
+      const picked = state.quizAnswers[qi];
+      const opts = (q.options || []).map((opt, oi) => {
+        let cls = '';
+        if (state.quizSubmitted) {
+          if (oi === q.answerIndex) cls = 'correct';
+          else if (picked === oi && oi !== q.answerIndex) cls = 'wrong';
+        }
+        return `<label class="opt-label ${cls}">
+          <input type="radio" name="mcq_${qi}" value="${oi}" ${picked === oi ? 'checked' : ''} ${state.quizSubmitted ? 'disabled' : ''} />
+          <span>${esc(String.fromCharCode(65 + oi))}. ${esc(opt)}</span>
+        </label>`;
+      }).join('');
+      const exp = state.quizSubmitted ? `<div class="q-explain"><strong>Giải thích:</strong> ${esc(q.explanation || 'Đối chiếu lại mục tương ứng trong đề cương.')}</div>` : '';
+      return `<div class="q-card">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <strong>Câu ${qi + 1}: ${esc(q.question)}</strong>
+          <span class="badge">${esc(q.level || 'Hiểu')}</span>
+        </div>
+        ${opts}
+        ${exp}
+      </div>`;
+    }).join('') || '<p style="color:var(--text-muted);">Chưa có câu hỏi trắc nghiệm.</p>';
+
+    mcqWrap.querySelectorAll('input[type="radio"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        const idx = Number(r.name.split('_')[1]);
+        state.quizAnswers[idx] = Number(r.value);
+      });
+    });
+
+    if (state.quizSubmitted && mcqs.length) {
+      let ok = 0;
+      mcqs.forEach((q, qi) => { if (state.quizAnswers[qi] === q.answerIndex) ok++; });
+      const score10 = ((ok / mcqs.length) * 10).toFixed(1);
+      document.getElementById('quizScoreLine').textContent = `Kết quả: đúng ${ok}/${mcqs.length} câu — Điểm quy đổi: ${score10}/10`;
+    } else {
+      document.getElementById('quizScoreLine').textContent = 'Chọn đáp án rồi bấm Nộp bài để chấm điểm tự động.';
+    }
+
+    const essayWrap = document.getElementById('quizEssayWrap');
+    const essays = entry.data.essayQuestions || [];
+    essayWrap.innerHTML = essays.map((e, ei) => `
+      <div class="q-card">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <strong>Tự luận ${ei + 1}: ${esc(e.question)}</strong>
+          <span class="badge">${esc(e.level || 'Vận dụng')}</span>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm no-print" style="margin-top:10px;" data-toggle-essay="${ei}">👁️ Hiện / Ẩn gợi ý đáp án</button>
+        <div class="essay-answer" id="essay_ans_${ei}">
+          <div><strong>Gợi ý trả lời:</strong> ${esc(e.sampleAnswer)}</div>
+          ${e.rubric ? `<div style="margin-top:6px;color:var(--text-muted);"><strong>Tiêu chí chấm:</strong> ${esc(e.rubric)}</div>` : ''}
+        </div>
+      </div>
+    `).join('') || '<p style="color:var(--text-muted);">Chưa có câu hỏi tự luận.</p>';
+
+    essayWrap.querySelectorAll('[data-toggle-essay]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.getElementById(`essay_ans_${b.dataset.toggleEssay}`).classList.toggle('show');
+      });
+    });
+  }
+
+  document.getElementById('btnSubmitQuiz').addEventListener('click', () => {
+    const entry = getActiveOutline();
+    if (!entry) return;
+    state.quizSubmitted = true;
+    renderQuizTab(entry);
+    toast('Đã chấm điểm bài thi thử!');
+  });
+  document.getElementById('btnResetQuiz').addEventListener('click', () => {
+    const entry = getActiveOutline();
+    if (!entry) return;
+    state.quizAnswers = {};
+    state.quizSubmitted = false;
+    renderQuizTab(entry);
+  });
+
+  // Export helpers
+  function buildMarkdown(entry) {
+    const d = entry.data;
+    let md = `# ${d.title}\n\n`;
+    md += `> Môn học: ${d.subject || 'Tổng hợp'} | Mức bám sát: ~${d.sourceCoverage ?? 95}% | Tạo bởi OutlineAI — Nhà sáng lập: Nguyễn Đình Anh\n\n`;
+    md += `${d.summary || ''}\n\n## I. Đề cương theo sườn kiến thức\n\n`;
+    (d.sections || []).forEach((s) => {
+      md += `### ${s.heading}\n`;
+      (s.keyPoints || []).forEach((p) => { md += `- [ ] ${p}\n`; });
+      if ((s.formulasOrTerms || []).length) md += `\n*Thuật ngữ / công thức cần nhớ:* ${s.formulasOrTerms.join(' · ')}\n`;
+      md += '\n';
+    });
+    md += `## II. Câu hỏi trắc nghiệm ôn tập\n\n`;
+    (d.mcqQuestions || []).forEach((q, i) => {
+      md += `**Câu ${i + 1}:** ${q.question}\n`;
+      (q.options || []).forEach((o, oi) => { md += `- ${String.fromCharCode(65 + oi)}. ${o}\n`; });
+      md += `> Đáp án: **${String.fromCharCode(65 + (q.answerIndex || 0))}** — ${q.explanation || ''}\n\n`;
+    });
+    md += `## III. Câu hỏi tự luận\n\n`;
+    (d.essayQuestions || []).forEach((e, i) => {
+      md += `**Tự luận ${i + 1}:** ${e.question}\n- *Gợi ý:* ${e.sampleAnswer}\n\n`;
+    });
+    return md;
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function safeSlug(s) {
+    return String(s || 'de-cuong').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'de-cuong';
+  }
+
+  document.getElementById('btnExpMd').addEventListener('click', () => {
+    const e = getActiveOutline(); if (!e) return;
+    downloadFile(`${safeSlug(e.data.title)}.md`, buildMarkdown(e), 'text/markdown;charset=utf-8');
+    toast('Đã tải file Markdown (.md)');
+  });
+  document.getElementById('btnExpJson').addEventListener('click', () => {
+    const e = getActiveOutline(); if (!e) return;
+    downloadFile(`${safeSlug(e.data.title)}.json`, JSON.stringify(e, null, 2), 'application/json;charset=utf-8');
+    toast('Đã tải dữ liệu JSON');
+  });
+  document.getElementById('btnExpDoc').addEventListener('click', () => {
+    const e = getActiveOutline(); if (!e) return;
+    const d = e.data;
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;line-height:1.5;}h1{color:#312e81;}h2{color:#4f46e5;margin-top:20px;}ul{margin:6px 0;}</style></head><body>
+      <h1>${esc(d.title)}</h1>
+      <p><em>Môn: ${esc(d.subject || 'Tổng hợp')} | Tạo bởi OutlineAI — Nhà sáng lập: Nguyễn Đình Anh (© 2026)</em></p>
+      <p>${esc(d.summary || '')}</p>
+      <h2>I. Đề cương theo sườn kiến thức</h2>
+      ${(d.sections || []).map((s) => `<h3>${esc(s.heading)}</h3><ul>${(s.keyPoints || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>${(s.formulasOrTerms || []).length ? `<p><strong>Cần nhớ:</strong> ${esc(s.formulasOrTerms.join(' · '))}</p>` : ''}`).join('')}
+      <h2>II. Câu hỏi trắc nghiệm</h2>
+      ${(d.mcqQuestions || []).map((q, i) => `<p><strong>Câu ${i + 1}: ${esc(q.question)}</strong><br>${(q.options || []).map((o, oi) => `${String.fromCharCode(65 + oi)}. ${esc(o)}`).join('<br>')}<br><em>Đáp án: ${String.fromCharCode(65 + (q.answerIndex || 0))} — ${esc(q.explanation || '')}</em></p>`).join('')}
+      <h2>III. Câu hỏi tự luận</h2>
+      ${(d.essayQuestions || []).map((x, i) => `<p><strong>Tự luận ${i + 1}: ${esc(x.question)}</strong><br><em>Gợi ý:</em> ${esc(x.sampleAnswer)}</p>`).join('')}
+    </body></html>`;
+    downloadFile(`${safeSlug(d.title)}.doc`, '\ufeff' + html, 'application/msword');
+    toast('Đã tải file Word (.doc)');
+  });
+  document.getElementById('btnExpCopy').addEventListener('click', async () => {
+    const e = getActiveOutline(); if (!e) return;
+    try { await navigator.clipboard.writeText(buildMarkdown(e)); toast('Đã sao chép toàn bộ đề cương!'); }
+    catch { toast('Trình duyệt chặn sao chép tự động, vui lòng tải file .md.'); }
+  });
+  document.getElementById('btnExpPrint').addEventListener('click', () => window.print());
+
+  // Library
+  function renderLibrary() {
+    const q = document.getElementById('libSearch').value.trim().toLowerCase();
+    const list = state.library.filter((e) => !q || (e.data.title || '').toLowerCase().includes(q) || (e.data.subject || '').toLowerCase().includes(q));
+    const box = document.getElementById('libList');
+    if (!list.length) {
+      box.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:24px 0;">Chưa có đề cương nào phù hợp.</p>`;
+      return;
+    }
+    box.innerHTML = list.map((e) => {
+      const p = computeProgress(e);
+      const dt = new Date(e.createdAt).toLocaleDateString('vi-VN');
+      return `<div class="lib-item">
+        <div>
+          <strong>${esc(e.data.title)}</strong>
+          <div class="lib-meta">${esc(e.data.subject || 'Tổng hợp')} · ${dt} · Tiến độ ${p.pct}%</div>
+        </div>
+        <div class="lib-actions">
+          <button class="btn btn-primary btn-sm" data-open="${e.id}">Mở</button>
+          <button class="btn btn-outline btn-sm" data-dup="${e.id}">Nhân bản</button>
+          <button class="btn btn-danger btn-sm" data-del="${e.id}">Xóa</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    box.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => {
+      state.activeId = b.dataset.open;
+      state.quizAnswers = {};
+      state.quizSubmitted = false;
+      state.activeHighlight = '';
+      switchView('viewer');
+    }));
+    box.querySelectorAll('[data-dup]').forEach((b) => b.addEventListener('click', () => {
+      const orig = state.library.find((x) => x.id === b.dataset.dup);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'ol_' + Date.now();
+      copy.data.title = (copy.data.title || 'Đề cương') + ' (Bản sao)';
+      copy.createdAt = new Date().toISOString();
+      state.library.unshift(copy);
+      saveLibrary();
+      renderLibrary();
+      toast('Đã nhân bản đề cương.');
+    }));
+    box.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+      state.library = state.library.filter((x) => x.id !== b.dataset.del);
+      if (state.activeId === b.dataset.del) state.activeId = null;
+      saveLibrary();
+      renderLibrary();
+      toast('Đã xóa đề cương.');
+    }));
+  }
+  document.getElementById('libSearch').addEventListener('input', renderLibrary);
+  document.getElementById('btnBackupExport').addEventListener('click', () => {
+    downloadFile('outlineai-backup.json', JSON.stringify(state.library, null, 2), 'application/json');
+    toast('Đã tải bản sao lưu thư viện.');
+  });
+  document.getElementById('btnBackupImport').addEventListener('click', () => document.getElementById('importJsonInput').click());
+  document.getElementById('importJsonInput').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!Array.isArray(parsed)) throw new Error('File không đúng định dạng sao lưu.');
+      state.library = parsed;
+      saveLibrary();
+      renderLibrary();
+      toast('Đã khôi phục thư viện đề cương!');
+    } catch (err) { toast(err.message || 'Không thể khôi phục file.'); }
+    ev.target.value = '';
+  });
+
+  // Settings
+  const apiModeEl = document.getElementById('apiMode');
+  const byokFields = document.getElementById('byokFields');
+  apiModeEl.value = state.settings.mode || 'server';
+  document.getElementById('byokKey').value = state.settings.key || '';
+  document.getElementById('byokModel').value = state.settings.model || 'gemini-3-flash-preview';
+  function syncByokVis() { byokFields.style.display = apiModeEl.value === 'byok' ? 'block' : 'none'; }
+  syncByokVis();
+  apiModeEl.addEventListener('change', syncByokVis);
+
+  document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    state.settings = {
+      mode: apiModeEl.value,
+      key: document.getElementById('byokKey').value.trim(),
+      model: document.getElementById('byokModel').value.trim() || 'gemini-3-flash-preview'
+    };
+    saveSettings();
+    setStatus('settingsStatus', 'success', 'Đã lưu cài đặt API trên trình duyệt này.');
+  });
+  document.getElementById('btnWipeAll').addEventListener('click', () => {
+    if (!confirm('Xóa toàn bộ thư viện đề cương và cài đặt cục bộ trên trình duyệt này?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SETTINGS_KEY);
+    state.library = [];
+    state.activeId = null;
+    state.settings = { mode: 'server', key: '', model: 'gemini-3-flash-preview' };
+    apiModeEl.value = 'server';
+    document.getElementById('byokKey').value = '';
+    syncByokVis();
+    updateLibCount();
+    updateApiIndicator();
+    setStatus('settingsStatus', 'info', 'Đã xóa dữ liệu cục bộ.');
+  });
+
+  // Service worker registration (only on HTTPS or localhost)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
+  updateLibCount();
+  updateApiIndicator();
+  updateCount();
+})();
+</script>
+</body>
+</html>

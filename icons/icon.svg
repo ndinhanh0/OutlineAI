@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="128" y="100" width="236" height="312" rx="28" fill="#ffffff" fill-opacity="0.96"/>
+  <rect x="168" y="156" width="120" height="22" rx="11" fill="#4f46e5"/>
+  <rect x="168" y="206" width="156" height="18" rx="9" fill="#94a3b8"/>
+  <rect x="168" y="246" width="140" height="18" rx="9" fill="#cbd5e1"/>
+  <circle cx="179" cy="306" r="13" fill="#0ea5e9"/>
+  <rect x="206" y="297" width="118" height="18" rx="9" fill="#64748b"/>
+  <circle cx="179" cy="350" r="13" fill="#22c55e"/>
+  <rect x="206" y="341" width="96" height="18" rx="9" fill="#64748b"/>
+  <path d="M368 92 L380 128 L416 140 L380 152 L368 188 L356 152 L320 140 L356 128 Z" fill="url(#spark)"/>
+</svg>

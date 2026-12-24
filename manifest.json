@@ -1,0 +1,30 @@
+{
+  "name": "OutlineAI — Tạo đề cương kiểm tra sát tài liệu",
+  "short_name": "OutlineAI",
+  "description": "Ứng dụng web AI tạo đề cương ôn tập, câu hỏi kiểm tra và đề thi thử bám sát tài liệu gốc. Sáng lập bởi Nguyễn Đình Anh.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "vi",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
