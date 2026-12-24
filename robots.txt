@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /api/
 
-# Thay domain ben duoi bang ten mien that hoac link .vercel.app cua ban
-Sitemap: https://YOUR-DOMAIN.vercel.app/sitemap.xml
+Sitemap: outlineai.vercel.app/sitemap.xml
