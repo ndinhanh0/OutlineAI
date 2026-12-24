@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: outlineai.vercel.app/sitemap.xml
+Sitemap: https://outlineai.vercel.app/sitemap.xml
